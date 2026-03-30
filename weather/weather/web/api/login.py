@@ -39,6 +39,9 @@ async def authenticate_user(db: AsyncSession, email: str, password: str):
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
 
+    if not user.is_active:
+        return None
+    
     if not user:
         return None
 
@@ -48,7 +51,7 @@ async def authenticate_user(db: AsyncSession, email: str, password: str):
     return user
 
 
-def create_token():
+def create_token(data):
     to_encode = data.copy()
     expire = datetime.utcnow() + timedelta(minutes=30)
 
